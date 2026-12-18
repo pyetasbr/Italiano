@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f4c5c">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Italiano">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Italiano ogni giorno</title>
+<meta name="claude:search" content="App pessoal de estudo diário de italiano para celular, com checklist do dia, horários dos tempos mortos com o que ouvir ou ler, barril de conteúdos filtrado por tipo e duração, atividade de imersão ativa com cronômetro de 15 minutos, tema da semana e sequência de dias. Interface em português com conteúdos em italiano, abas na parte de baixo e botões grandes, no estilo de um app de hábitos.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101416);--card:light-dark(#f4f6f6,#1a2023);--ink:light-dark(#14191b,#eef2f2);--mute:light-dark(#5c6669,#9aa6aa);--line:light-dark(#e3e8e8,#2a3236);--red:light-dark(#e63c2f,#ff6a5c);--teal:light-dark(#0f4c5c,#7fc4d4);--ok:light-dark(#1f8a4c,#5fd08e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:800}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+main{max-width:560px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(110px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+section[hidden]{display:none}
+.hero{background:#0f4c5c;color:#fff;border-radius:24px;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.hero h1{font-size:32px}
+.hero p{margin:4px 0 0;opacity:.9;font-size:15px}
+.ring{width:112px;height:112px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:28px;font-weight:800;line-height:1}
+.ring b small{display:block;font-size:12px;font-weight:600;opacity:.85;margin-top:2px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border-radius:99px;padding:6px 12px;font-size:14px;font-weight:700}
+h2{font-size:24px;margin:26px 0 12px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.it{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:start;background:var(--card);border-radius:18px;padding:14px}
+.it.done{opacity:.62}
+.it.done .tt{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+.ck{width:52px;height:52px;border-radius:16px;border:3px solid var(--line);background:var(--bg);display:grid;place-content:center;cursor:pointer;padding:0}
+.ck svg{width:26px;height:26px;opacity:0}
+.it.done .ck{background:var(--ok);border-color:var(--ok)}
+.it.done .ck svg{opacity:1}
+.tm{font-size:13px;font-weight:800;color:var(--red);display:flex;gap:8px;flex-wrap:wrap}
+.tm span{color:var(--mute);font-weight:700}
+.tt{font-weight:700;margin-top:2px}
+.sb{font-size:15px;color:var(--mute);margin-top:2px}
+.go{margin-top:8px;border:0;background:none;color:var(--teal);font-weight:800;padding:6px 0;min-height:40px;cursor:pointer}
+.words{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.words span{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:14px}
+.cel{margin-top:16px;background:var(--ok);color:#fff;border-radius:18px;padding:16px;font-weight:700;text-align:center}
+</style>
+<main>
+<section id="v-hoje" aria-label="Hoje">
+ <div class="hero">
+  <div><h1 id="greet">Buongiorno!</h1><p id="hdate"></p>
+   <div class="pills"><span class="pill" id="pstreak"></span><span class="pill" id="pweek"></span></div></div>
+  <div class="ring" aria-hidden="true"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="14"/><circle id="arc" cx="60" cy="60" r="50" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314"/></svg><b id="rpct">0%<small>de hoje</small></b></div>
+ </div>
+ <h2>O que fazer hoje</h2>
+ <ul class="list" id="today"></ul>
+ <div id="cel"></div>
+</section>
+
+<style>
+.card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:10px}
+.mrow{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:start}
+.mt{font-size:24px;font-weight:800;color:var(--red);font-variant-numeric:tabular-nums;line-height:1.1}
+.kind{display:inline-block;font-size:13px;font-weight:800;color:var(--teal);margin-top:2px}
+.btn{border:0;border-radius:14px;min-height:48px;padding:10px 16px;font-weight:800;cursor:pointer;background:var(--card);color:var(--ink)}
+.btn.pri{background:var(--red);color:#fff}
+.btn.ghost{background:none;border:2px solid var(--line)}
+.btn.full{width:100%}
+.ib{border:0;background:var(--bg);border-radius:12px;min-width:48px;min-height:48px;cursor:pointer;font-weight:800;color:var(--teal)}
+.form{display:grid;gap:10px;margin-top:12px}
+.form label{font-size:14px;font-weight:700;color:var(--mute)}
+.form input,.form select{width:100%;font-size:16px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:8px 12px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.note{font-size:14px;color:var(--mute);margin:-4px 0 12px}
+</style>
+<section id="v-momentos" hidden aria-label="Tempos mortos">
+ <h2 style="margin-top:4px">Meus tempos mortos</h2>
+ <p class="note">Horários de exemplo: toque em Editar para ajustar à sua rotina. O conteúdo muda sozinho com o tema da semana.</p>
+ <div id="moms"></div>
+ <button class="btn pri full" id="addm" type="button">Adicionar momento</button>
+</section>
+
+<style>
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips button{flex:none;border:2px solid var(--line);background:var(--bg);border-radius:99px;min-height:44px;padding:6px 16px;font-weight:700;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.flab{font-size:13px;font-weight:800;color:var(--mute);margin:6px 0 4px}
+.bi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
+.bi h3{font-size:18px}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.meta span{font-size:13px;font-weight:700;border-radius:8px;padding:2px 8px;background:var(--bg)}
+.meta .ty{color:var(--bg);background:var(--teal)}
+.q{font-size:14px;margin-top:6px}
+.q b{color:var(--teal)}
+.seen{width:48px;height:48px;border-radius:14px;border:2px solid var(--line);background:var(--bg);cursor:pointer;display:grid;place-content:center}
+.seen svg{width:22px;height:22px;opacity:.25}
+.seen[aria-pressed=true]{background:var(--ok);border-color:var(--ok)}
+.seen[aria-pressed=true] svg{opacity:1}
+</style>
+<section id="v-barril" hidden aria-label="Barril de conteúdos">
+ <h2 style="margin-top:4px">Barril de conteúdos</h2>
+ <p class="note" id="bcount"></p>
+ <div class="flab">Tipo</div><div class="chips" id="ftype"></div>
+ <div class="flab">Duração</div><div class="chips" id="fdur"></div>
+ <div id="blist"></div>
+</section>
+
+<style>
+.tabs2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.tabs2 button{min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-weight:800;cursor:pointer}
+.tabs2 button[aria-pressed=true]{border-color:var(--red);color:var(--red)}
+.act h3{font-size:28px;margin-top:4px}
+.res{font-weight:700;color:var(--teal);margin-top:6px}
+.steps{margin:14px 0 0;padding-left:22px}
+.steps li{margin-bottom:8px}
+.what{background:var(--bg);border-radius:14px;padding:12px;margin-top:12px;font-size:15px}
+.timer{text-align:center;margin:18px 0 6px}
+.clock{font-size:68px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.tb{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:12px}
+</style>
+<section id="v-imersao" hidden aria-label="Imersão ativa">
+ <h2 style="margin-top:4px">Imersão ativa</h2>
+ <p class="note" id="idate"></p>
+ <div class="tabs2" id="itabs"></div>
+ <div class="card act" id="act"></div>
+</section>
+
+<style>
+.theme{background:var(--red);color:#fff;border-radius:24px;padding:20px}
+.theme .wk{font-size:14px;font-weight:800;opacity:.9}
+.theme h3{font-size:34px;margin-top:6px}
+.theme p{margin:6px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.stat{background:var(--card);border-radius:18px;padding:14px 10px;text-align:center}
+.stat b{display:block;font-size:30px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mute);font-weight:700}
+.wdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
+.wd{text-align:center;font-size:13px;font-weight:700;color:var(--mute)}
+.wd i{display:block;height:64px;border-radius:12px;background:var(--card);margin-bottom:4px;position:relative;overflow:hidden}
+.wd i em{position:absolute;left:0;right:0;bottom:0;background:var(--ok)}
+.wd.now{color:var(--red)}
+.wd.now i{outline:2px solid var(--red)}
+.gram p{margin:0 0 8px}
+.ex{list-style:none;padding:0;margin:0}
+.ex li{padding:8px 0;border-top:1px solid var(--line)}
+.ex i{display:block;font-style:normal;color:var(--mute);font-size:15px}
+details.card summary{font-weight:800;cursor:pointer;min-height:32px}
+.vg{display:grid;gap:0;margin-top:8px}
+.vg div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+.vg span{color:var(--mute);text-align:right}
+#vq{width:100%;font-size:16px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:8px 12px;margin-top:10px}
+</style>
+<section id="v-semana" hidden aria-label="Semana e progresso">
+ <div class="theme" id="theme"></div>
+ <h2>Progresso da semana</h2>
+ <div class="stats"><div class="stat"><b id="st1">0</b><span>dias seguidos</span></div><div class="stat"><b id="st2">0/7</b><span>sessões na semana</span></div><div class="stat"><b id="st3">0</b><span>min ativos</span></div></div>
+ <div class="wdays" id="wdays"></div>
+ <p class="mute" id="wsum" style="font-size:15px"></p>
+ <h2 id="gh">Gramática</h2>
+ <div class="card gram" id="gram"></div>
+ <details class="card"><summary id="vsum">Vocabulário da semana</summary><input id="vq" type="search" placeholder="Filtrar palavras" aria-label="Filtrar vocabulário"><div class="vg" id="vg"></div></details>
+ <h2>Ajustes</h2>
+ <div class="card form" style="margin-top:0">
+  <div class="row2"><div><label for="sstart">Início do plano (semana 1)</label><input type="date" id="sstart"></div><div><label for="stime">Horário do estudo</label><input type="time" id="stime"></div></div>
+  <button class="btn ghost" id="rst" type="button">Zerar progresso</button>
+  <p class="mute" id="rstm" style="margin:0;font-size:14px">Seu progresso fica salvo neste navegador.</p>
+ </div>
+</section>
+</main>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+nav button{border:0;background:none;min-height:60px;border-radius:14px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:12px;font-weight:700;color:var(--mute);cursor:pointer}
+nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=page]{color:var(--red);background:var(--card)}
+</style>
+<nav aria-label="Seções"><div>
+ <button data-v="hoje" type="button"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>Hoje</button>
+ <button data-v="momentos" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Momentos</button>
+ <button data-v="barril" type="button"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="7" ry="2.5"/><path d="M5 5v14c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V5M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg>Barril</button>
+ <button data-v="imersao" type="button"><svg viewBox="0 0 24 24"><path d="M4 14a8 8 0 0 1 16 0"/><path d="M4 14v3a2 2 0 0 0 2 2h1v-6H6M20 14v3a2 2 0 0 1-2 2h-1v-6h1"/></svg>Imersão</button>
+ <button data-v="semana" type="button"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Semana</button>
+</div></nav>
+
+<script>
+{
+const W=[
+{it:"Presentarsi",pt:"Apresentar-se e falar de si",why:"A primeira conversa com qualquer italiano: quem você é, de onde vem e com o que trabalha.",
+g:{t:"Verbo essere + pronomes pessoais e chiamarsi",x:"Essere (ser/estar): io sono, tu sei, lui/lei è, noi siamo, voi siete, loro sono. Em italiano o pronome costuma cair: «Sono brasiliano» já basta. Para o nome usa-se o reflexivo chiamarsi: mi chiamo, ti chiami, si chiama. Com desconhecidos e no trabalho, trate por Lei (3ª pessoa): «Come si chiama?».",ex:[["Mi chiamo Ana e sono brasiliana.","Eu me chamo Ana e sou brasileira."],["Sono di São Paulo, ma abito a Curitiba.","Sou de São Paulo, mas moro em Curitiba."],["Lavoro nel marketing e nella comunicazione.","Trabalho com marketing e comunicação."],["Piacere! Lei è italiano?","Prazer! O senhor é italiano?"]]},
+v:"ciao=oi / tchau;buongiorno=bom dia;buonasera=boa tarde / boa noite;buonanotte=boa noite (ao dormir);arrivederci=até logo;a presto=até breve;piacere=prazer;come ti chiami?=como você se chama?;mi chiamo=eu me chamo;come stai?=como vai? (informal);come sta?=como vai? (formal);bene=bem;male=mal;così così=mais ou menos;grazie=obrigado/a;prego=de nada;per favore=por favor;scusa=desculpa (informal);mi scusi=com licença (formal);io=eu;tu=você;lui=ele;lei=ela;Lei=o senhor / a senhora;noi=nós;voi=vocês;loro=eles / elas;essere=ser / estar;avere=ter;sono=sou / estou;sei=você é;è=é;siamo=somos;abitare=morar;vivere=viver;lavorare=trabalhar;studiare=estudar;il nome=o nome;il cognome=o sobrenome;l'età=a idade;gli anni=os anos;brasiliano/a=brasileiro/a;italiano/a=italiano/a;il Brasile=o Brasil;l'Italia=a Itália;la città=a cidade;il paese=o país / a vila;il lavoro=o trabalho;la professione=a profissão;la comunicazione=a comunicação;il fotografo=o fotógrafo;lo studente=o estudante;l'amico / l'amica=o amigo / a amiga;il collega=o colega;la famiglia=a família;sposato/a=casado/a;parlare=falar;capire=entender;non capisco=não entendo;un po'=um pouco;molto=muito;anche=também;ma=mas;di dove sei?=de onde você é?;sono di...=sou de...;che lavoro fai?=com o que você trabalha?;mi piace=eu gosto;la passione=a paixão;il numero di telefono=o número de telefone;benvenuto=bem-vindo;uno, due, tre=um, dois, três;dieci=dez;venti=vinte;quanti anni hai?=quantos anos você tem?",
+res:[["Coffee Break Italian (podcast)","Primeiros episódios da temporada 1: saudações e apresentações."],["Easy Italian (YouTube)","Busque «presentarsi» e vídeos de rua para iniciantes; ative legenda em italiano."],["Learn Italian with Lucrezia (YouTube)","Vídeo sobre o verbo essere e apresentações."],["Anki + Language Reactor","Instale os dois esta semana: base de todo o plano."]],
+input:{r:"Coffee Break Italian",t:"Ouça um episódio inicial sobre saudações e apresentações, com transcrição se tiver. Anote as frases-modelo de apresentação."},
+shadow:"Trecho de 1–2 min do episódio de segunda (apresentação)",
+read:{r:"Texto curto de apresentação (gere com IA no nível A1)",t:"Peça à IA: «Escreva 8 frases em italiano A1 de uma fotógrafa apresentando-se». Sublinhe 5 expressões úteis e leia em voz alta."},
+journal:"apresente-se: nome, cidade, trabalho, o que gosta.",
+interact:"quando alguém se apresentar no vídeo, pause e apresente-se de volta.",
+role:"Você chega a um coworking em Milão. A IA é uma colega italiana que se apresenta; responda e pergunte de onde ela é. Nível A1.",
+free:{r:"Seu videogame em italiano",t:"Mude o idioma do jogo para italiano e jogue 15 minutos prestando atenção aos menus."},
+micro:"Ao acordar, diga em voz baixa: «Buongiorno! Mi chiamo... e oggi...».",
+dead:"Re-ouça o episódio de segunda no transporte e na louça."},
+
+{it:"La mia giornata",pt:"A minha rotina",why:"Rotina é o assunto mais repetido da vida real e o melhor material para pensar em italiano.",
+g:{t:"Presente dos verbos regulares (-are, -ere, -ire) e reflexivos",x:"Tire a terminação e acrescente: -are → -o, -i, -a, -iamo, -ate, -ano (lavoro, lavori, lavora). -ere → -o, -i, -e, -iamo, -ete, -ono (leggo). -ire → -o, -i, -e, -iamo, -ite, -ono (dormo); alguns -ire levam -isc- (finisco). Reflexivos usam mi, ti, si, ci, vi, si: mi sveglio, ti alzi.",ex:[["Mi sveglio alle sette e faccio colazione.","Acordo às sete e tomo café da manhã."],["Di solito lavoro da casa la mattina.","Geralmente trabalho de casa de manhã."],["La sera leggo un libro o gioco un po'.","À noite leio um livro ou jogo um pouco."],["Finisco di lavorare alle sei.","Termino de trabalhar às seis."]]},
+v:"svegliarsi=acordar;alzarsi=levantar-se;lavarsi=lavar-se;vestirsi=vestir-se;fare la doccia=tomar banho;fare colazione=tomar café da manhã;pranzare=almoçar;cenare=jantar;uscire=sair;tornare=voltar;andare=ir;arrivare=chegar;cominciare=começar;finire=terminar;dormire=dormir;riposare=descansar;leggere=ler;scrivere=escrever;ascoltare=ouvir;guardare=assistir / olhar;giocare=jogar;cucinare=cozinhar;mangiare=comer;bere=beber;camminare=caminhar;prendere=pegar / tomar;aspettare=esperar;la mattina=a manhã;il pomeriggio=a tarde;la sera=a noite (início);la notte=a noite / madrugada;oggi=hoje;domani=amanhã;ieri=ontem;presto=cedo;tardi=tarde;sempre=sempre;spesso=com frequência;di solito=geralmente;a volte=às vezes;mai=nunca;ogni giorno=todo dia;poi=depois / então;prima=antes;dopo=depois;che ore sono?=que horas são?;è l'una=é uma hora;sono le tre=são três horas;mezzogiorno=meio-dia;mezzanotte=meia-noite;e mezza=e meia;e un quarto=e quinze;meno un quarto=quinze para;l'ora=a hora;lunedì=segunda-feira;martedì=terça-feira;mercoledì=quarta-feira;giovedì=quinta-feira;venerdì=sexta-feira;sabato=sábado;domenica=domingo;la settimana=a semana;il fine settimana=o fim de semana;la sveglia=o despertador;il letto=a cama;stanco/a=cansado/a;occupato/a=ocupado/a;libero/a=livre;l'ufficio=o escritório;in smart working=em home office;la routine=a rotina",
+res:[["Simple Italian Podcast (Simone Pols)","Episódios curtos sobre vida cotidiana, só em italiano e bem lentos."],["Easy Italian (YouTube)","Busque «la mia giornata» ou «routine» com legendas."],["Learn Italian with Lucrezia","Vídeo sobre presente indicativo e verbos reflexivos."],["Italiano Bello (podcast)","Episódio fácil, com transcrição, para re-ouvir nos tempos mortos."]],
+input:{r:"Simple Italian Podcast ou Easy Italian",t:"Escolha um episódio/vídeo em que alguém descreve o próprio dia. Assista com legenda em italiano."},
+shadow:"Trecho em que a pessoa descreve a manhã dela",
+read:{r:"Texto «La giornata di Marco» (gere com IA, nível A1)",t:"Leia, sublinhe os verbos no presente e diga em voz alta o que Marco faz em cada horário."},
+journal:"descreva o seu dia de ontem como se fosse hoje (no presente), com horários.",
+interact:"pause e diga a que horas VOCÊ faz cada coisa que a pessoa menciona.",
+role:"A IA é uma amiga italiana curiosa sobre a sua rotina de trabalho remoto. Responda sobre horários e hábitos. Nível A1.",
+free:{r:"Vídeo de «day in the life» italiano no YouTube",t:"Assista por prazer, sem pausar; só observe quanto entende."},
+micro:"Narre as ações da manhã: «Adesso mi alzo, faccio il caffè, mi vesto...».",
+dead:"Ouça um episódio do Simple Italian Podcast no transporte; re-ouça o de segunda no banho."},
+
+{it:"Al bar e al ristorante",pt:"No café e no restaurante",why:"A situação que você mais vai viver na Itália, desde o primeiro dia de viagem.",
+g:{t:"Artigos definidos e indefinidos + «vorrei»",x:"Definidos: il (il caffè), lo (lo zucchero, antes de s+consoante e z), l' (l'acqua), la (la pizza); plurais i, gli, le. Indefinidos: un, uno, una, un'. Para pedir com educação use vorrei (gostaria) ou prendo (vou querer): «Vorrei un caffè, per favore».",ex:[["Vorrei un cappuccino e un cornetto, per favore.","Eu gostaria de um cappuccino e um croissant, por favor."],["Per me la pasta al pomodoro.","Para mim, a massa ao molho de tomate."],["Il conto, per favore.","A conta, por favor."],["C'è un piatto vegetariano?","Tem algum prato vegetariano?"]]},
+v:"il bar=o café / bar;il ristorante=o restaurante;la trattoria=restaurante simples;il cameriere=o garçom;il menù=o cardápio;il conto=a conta;il tavolo=a mesa;prenotare=reservar;la prenotazione=a reserva;vorrei=eu gostaria;prendo=vou querer;per me=para mim;da bere=para beber;l'acqua frizzante=água com gás;l'acqua naturale=água sem gás;il vino rosso=o vinho tinto;il vino bianco=o vinho branco;la birra=a cerveja;il succo=o suco;il cornetto=o croissant;il tramezzino=sanduíche de pão de forma;il panino=o sanduíche;la colazione=o café da manhã;il pranzo=o almoço;la cena=o jantar;l'antipasto=a entrada;il primo=o primeiro prato;il secondo=o prato principal;il contorno=o acompanhamento;il dolce=a sobremesa;la pasta=a massa;il pane=o pão;il formaggio=o queijo;la carne=a carne;il pollo=o frango;il pesce=o peixe;le verdure=os legumes;l'insalata=a salada;la frutta=a fruta;il gelato=o sorvete;il sale=o sal;l'olio=o azeite;lo zucchero=o açúcar;il bicchiere=o copo;la bottiglia=a garrafa;la tazza=a xícara;il piatto=o prato;la forchetta=o garfo;il coltello=a faca;il cucchiaio=a colher;il tovagliolo=o guardanapo;buono=bom;buonissimo=delicioso;caldo=quente;freddo=frio;piccante=apimentado;vegetariano=vegetariano;senza=sem;con=com;quanto costa?=quanto custa?;il resto=o troco;pagare=pagar;con la carta=com cartão;in contanti=em dinheiro;il coperto=a taxa de couvert;la mancia=a gorjeta;ancora=mais / ainda;basta così=é só isso;buon appetito=bom apetite;alla salute!=saúde!;al banco=no balcão;da portare via=para viagem",
+res:[["Easy Italian (YouTube)","Busque «al bar» e «ordinare al ristorante»: entrevistas reais na rua."],["Coffee Break Italian","Episódios sobre pedir no café e no restaurante."],["Learn Italian with Lucrezia","Vídeo sobre artigos determinativos e indeterminativos."],["Cardápio real","Abra o site de uma trattoria italiana e leia o menu inteiro."]],
+input:{r:"Easy Italian (vídeo de bar ou restaurante)",t:"Assista um vídeo com pedidos reais. Repare em como os italianos pedem: curto e direto."},
+shadow:"Diálogo de pedido no bar (garçom + cliente)",
+read:{r:"Cardápio de uma trattoria italiana (site real)",t:"Leia o cardápio e monte o seu pedido completo: antipasto, primo, secondo, dolce e bebida."},
+journal:"conte o que você comeu hoje e o que pediria num restaurante em Roma.",
+interact:"pause antes do cliente falar e faça VOCÊ o pedido.",
+role:"A IA é um garçom de uma trattoria em Bolonha. Peça mesa para dois, faça o pedido, pergunte sobre um prato e peça a conta. Nível A1.",
+free:{r:"Canal de receitas italianas no YouTube",t:"Assista uma receita italiana em italiano; se der, cozinhe junto."},
+micro:"Na cozinha, nomeie tudo: «il piatto, il bicchiere, la forchetta...».",
+dead:"Re-ouça o diálogo do bar 3× ao longo do dia; ele vira roteiro de viagem."},
+
+{it:"In giro per la città",pt:"Andando pela cidade",why:"Pedir e entender direções é sobrevivência na Itália, e o vocabulário de lugares volta em tudo.",
+g:{t:"Preposições simples e articuladas + c'è / ci sono",x:"Preposições: di, a, da, in, con, su, per, tra/fra. Com artigo elas se juntam: a+il = al, in+la = nella, di+lo = dello, su+i = sui. «C'è» (há, singular) e «ci sono» (há, plural) descrevem o que existe num lugar.",ex:[["Scusi, dov'è la stazione?","Com licença, onde fica a estação?"],["Vada dritto e giri a destra al semaforo.","Siga reto e vire à direita no semáforo."],["C'è una farmacia qui vicino?","Tem uma farmácia aqui perto?"],["Il museo è nella piazza, accanto alla chiesa.","O museu fica na praça, ao lado da igreja."]]},
+v:"la strada=a rua;la via=a rua (endereço);la piazza=a praça;l'incrocio=o cruzamento;il semaforo=o semáforo;l'angolo=a esquina;il ponte=a ponte;il centro=o centro;il quartiere=o bairro;la stazione=a estação;la fermata=o ponto (ônibus);l'autobus=o ônibus;la metropolitana=o metrô;il tram=o bonde;il treno=o trem;la bicicletta=a bicicleta;a piedi=a pé;il biglietto=o bilhete;la farmacia=a farmácia;il supermercato=o supermercado;il negozio=a loja;la banca=o banco;il museo=o museu;la chiesa=a igreja;il parco=o parque;la libreria=a livraria;la biblioteca=a biblioteca;l'edicola=a banca de jornal;il mercato=o mercado / a feira;l'ospedale=o hospital;la posta=os correios;dov'è...?=onde fica...?;c'è=há / tem (singular);ci sono=há / tem (plural);a destra=à direita;a sinistra=à esquerda;dritto=reto;girare=virar;attraversare=atravessar;continuare=continuar;vicino=perto;lontano=longe;qui=aqui;lì=ali;davanti a=em frente a;dietro=atrás;accanto a=ao lado de;tra=entre;di fronte a=de frente para;in fondo a=no fim de;sopra=em cima;sotto=embaixo;dentro=dentro;fuori=fora;la mappa=o mapa;mi sono perso/a=eu me perdi;sa dove...?=o senhor sabe onde...?;quanto ci vuole?=quanto tempo leva?;scendere=descer;salire=subir / embarcar;cambiare=trocar / baldear;il binario=a plataforma;l'uscita=a saída;l'entrata=a entrada;aperto=aberto;chiuso=fechado;l'orario=o horário;il marciapiede=a calçada;la rotonda=a rotatória;il parcheggio=o estacionamento",
+res:[["Coffee Break Italian","Episódios sobre direções e transporte."],["Easy Italian (YouTube)","Busque «indicazioni stradali» ou passeios por cidades italianas."],["Google Maps em italiano","Mude o idioma e «passeie» pelo Street View de Florença lendo as placas."],["Learn Italian with Lucrezia","Vídeo sobre preposições articuladas."]],
+input:{r:"Easy Italian ou Coffee Break Italian",t:"Conteúdo com alguém pedindo e dando direções. Desenhe o caminho num papel enquanto ouve."},
+shadow:"Trecho de alguém dando direções",
+read:{r:"Página de um museu italiano (seção «Come arrivare»)",t:"Leia como chegar ao museu e explique o trajeto em voz alta."},
+journal:"descreva o caminho da sua casa até um lugar que você frequenta.",
+interact:"pause e dê VOCÊ a direção antes do personagem responder.",
+role:"Você está perdido em Nápoles. A IA é um morador; peça direções até a estação e até uma farmácia. Nível A1.",
+free:{r:"Vlog de viagem pela Itália no YouTube",t:"Assista um passeio por uma cidade italiana; repare nas placas e nos nomes dos lugares."},
+micro:"Ao caminhar, descreva: «A destra c'è un bar, a sinistra una farmacia...».",
+dead:"Re-ouça o episódio de direções; no Maps, use rotas em italiano."},
+
+{it:"Fotografia: descrivere un'immagine",pt:"Fotografia: descrever uma imagem",why:"Sua paixão vira motor de estudo: descrever fotos treina cores, adjetivos e posição no espaço.",
+g:{t:"Adjetivos: concordância e posição",x:"O adjetivo concorda com o substantivo: -o/-a/-i/-e (cielo azzurro, luce calda, colori caldi, ombre scure). Adjetivos em -e servem aos dois gêneros: luce/cielo grande. Em geral vêm depois do substantivo; alguns curtos vêm antes (una bella foto, un grande fotografo). Cores como blu, rosa, viola não mudam.",ex:[["Nella foto c'è un cielo azzurro e una luce calda.","Na foto há um céu azul-claro e uma luz quente."],["Sullo sfondo ci sono montagne scure.","Ao fundo há montanhas escuras."],["È una bella foto, ma un po' sfocata.","É uma foto bonita, mas um pouco desfocada."],["La luce del tramonto è morbida.","A luz do pôr do sol é suave."]]},
+v:"la foto=a foto;la macchina fotografica=a câmera;l'obiettivo=a lente / objetiva;lo scatto=o clique / a foto;scattare una foto=tirar uma foto;l'inquadratura=o enquadramento;inquadrare=enquadrar;la luce=a luz;l'ombra=a sombra;il colore=a cor;rosso=vermelho;blu=azul;azzurro=azul-claro;verde=verde;giallo=amarelo;arancione=laranja;viola=roxo;rosa=rosa;nero=preto;bianco=branco;grigio=cinza;marrone=marrom;chiaro=claro;scuro=escuro;caldo=quente (luz);freddo=frio (luz);morbido=suave;duro=dura (luz);luminoso=luminoso;nitido=nítido;sfocato=desfocado;la messa a fuoco=o foco;l'esposizione=a exposição;sovraesposto=superexposto;sottoesposto=subexposto;il ritratto=o retrato;il paesaggio=a paisagem;la fotografia di strada=a fotografia de rua;il primo piano=o close;lo sfondo=o fundo;in primo piano=em primeiro plano;sullo sfondo=ao fundo;al centro=no centro;in alto=em cima;in basso=embaixo;il cielo=o céu;il sole=o sol;il tramonto=o pôr do sol;l'alba=o amanhecer;il mare=o mar;la montagna=a montanha;l'albero=a árvore;la persona=a pessoa;il volto=o rosto;lo sguardo=o olhar;bello=bonito;brutto=feio;grande=grande;piccolo=pequeno;vecchio=velho;nuovo=novo;tranquillo=tranquilo;vivace=vivo / animado;malinconico=melancólico;l'atmosfera=a atmosfera;il bianco e nero=o preto e branco;modificare=editar;il filtro=o filtro;mi colpisce=me chama a atenção;la composizione=a composição",
+res:[["Stefano Tiozzo (YouTube)","Fotógrafo italiano de viagem e natureza; conteúdo nativo (use 10% do tempo, sem pressão)."],["YouTube: «tutorial fotografia»","Busque tutoriais de fotografia para iniciantes em italiano."],["Instagram treinado","Siga hashtags #fotografiaitaliana e #fotografiadistrada e leia as legendas."],["Learn Italian with Lucrezia","Vídeo sobre concordância de adjetivos."]],
+input:{r:"Tutorial de fotografia para iniciantes em italiano (YouTube)",t:"Assista com legenda em italiano. Você já conhece o assunto, então o contexto faz o trabalho."},
+shadow:"Trecho em que o fotógrafo explica luz ou enquadramento",
+read:{r:"Legendas de 5 posts de fotógrafos italianos no Instagram",t:"Leia as legendas, anote como descrevem luz e lugar, e copie 3 expressões."},
+journal:"escolha uma foto sua e descreva: o que há, onde, cores e luz.",
+interact:"pause numa imagem do vídeo e descreva-a antes do apresentador.",
+role:"A IA é curadora de uma exposição em Turim. Descreva 2 fotos suas e responda às perguntas dela. Nível A1–A2.",
+free:{r:"Saída fotográfica",t:"Saia para fotografar 15 minutos narrando em italiano cada foto que tirar."},
+micro:"Antes de cada foto, diga mentalmente: «La luce è..., inquadro...».",
+dead:"Re-ouça o tutorial de segunda; mude câmera e editor de fotos para italiano."},
+
+{it:"La casa e gli oggetti intorno a me",pt:"A casa e os objetos ao meu redor",why:"É o vocabulário dos micro-hábitos: o que você vê o dia todo vira prática constante.",
+g:{t:"Possessivos (il mio, la mia, i miei, le mie...)",x:"Os possessivos levam artigo e concordam com a coisa possuída: il mio libro, la mia casa, i miei libri, le mie chiavi. Exceção: com parentes no singular sem adjetivo, sem artigo: mia madre, mio fratello (mas «i miei fratelli»). «Loro» não muda: il loro appartamento.",ex:[["La mia stanza è piccola ma luminosa.","O meu quarto é pequeno mas iluminado."],["Dove sono le mie chiavi?","Onde estão as minhas chaves?"],["Il mio portatile è sulla scrivania.","O meu notebook está na escrivaninha."],["Questa è la nostra cucina.","Esta é a nossa cozinha."]]},
+v:"la casa=a casa;l'appartamento=o apartamento;la stanza=o cômodo;la camera da letto=o quarto;il soggiorno=a sala;la cucina=a cozinha;il bagno=o banheiro;il balcone=a varanda;la porta=a porta;la finestra=a janela;il muro=a parede;il pavimento=o chão;il soffitto=o teto;le scale=a escada;la chiave=a chave;il tavolo=a mesa;la scrivania=a escrivaninha;la sedia=a cadeira;il divano=o sofá;la poltrona=a poltrona;la lampada=a luminária;lo scaffale=a prateleira;l'armadio=o armário;il cassetto=a gaveta;lo specchio=o espelho;il cuscino=o travesseiro;la coperta=o cobertor;il frigorifero=a geladeira;il forno=o forno;i fornelli=o fogão;il lavandino=a pia;la lavatrice=a máquina de lavar;il portatile=o notebook;lo schermo=a tela;la tastiera=o teclado;il telefono=o telefone;il caricabatterie=o carregador;la console=o console;il quaderno=o caderno;la penna=a caneta;il libro=o livro;la borsa=a bolsa;lo zaino=a mochila;gli occhiali=os óculos;il mio=o meu;la mia=a minha;i miei=os meus;le mie=as minhas;il tuo=o seu (informal);il suo=o dele / dela;il nostro=o nosso;il vostro=o de vocês;il loro=o deles;accendere=ligar / acender;spegnere=desligar / apagar;aprire=abrir;chiudere=fechar;mettere=colocar;cercare=procurar;trovare=encontrar;pulire=limpar;sistemare=arrumar;l'affitto=o aluguel;il vicino di casa=o vizinho;comodo=confortável;ordinato=arrumado;disordinato=bagunçado;la pianta=a planta;il quadro=o quadro;la tenda=a cortina",
+res:[["Easy Italian (YouTube)","Busque «house tour» ou «casa italiana»."],["Italiano Bello (podcast)","Episódio sobre casa ou vida doméstica, com transcrição."],["Post-its","Cole etiquetas em italiano nos objetos da casa esta semana."],["Learn Italian with Lucrezia","Vídeo sobre aggettivi possessivi."]],
+input:{r:"House tour italiano no YouTube",t:"Assista alguém mostrando a casa. Aponte para objetos iguais na sua casa enquanto assiste."},
+shadow:"Trecho do house tour (descrição de um cômodo)",
+read:{r:"Anúncio de aluguel real (site italiano de imóveis)",t:"Leia 2 anúncios de apartamento em Milão e diga qual você escolheria e por quê."},
+journal:"descreva seu cômodo favorito e o que há nele.",
+interact:"pause e mostre/descreva o cômodo equivalente da sua casa.",
+role:"Você vai alugar um quarto em Bolonha. A IA é a dona do apartamento; pergunte sobre cômodos, aluguel e regras. Nível A2.",
+free:{r:"Jogo de construção/decoração em italiano",t:"Jogue algo como The Sims ou um jogo de decoração com idioma em italiano."},
+micro:"Use os post-its: toque no objeto e diga a frase «Questo è il mio...».",
+dead:"Re-ouça o house tour; ouça um episódio do Italiano Bello no transporte."},
+
+{it:"Tempo libero: videogiochi e hobby",pt:"Tempo livre: videogames e hobbies",why:"Falar dos seus interesses é como você cria amizades com italianos, e os games são input divertido.",
+g:{t:"Piacere + pronomes indiretos (mi, ti, gli, le...)",x:"Piacere funciona como «agradar»: a coisa é o sujeito. Mi piace il gioco (uma coisa), mi piacciono i giochi (várias). Pronomes: mi, ti, gli (a ele), le (a ela / ao senhor), ci, vi, gli (a eles). Negativo: non mi piace. No passado: mi è piaciuto.",ex:[["Mi piacciono i giochi di ruolo.","Eu gosto de RPGs."],["Ti piace giocare online?","Você gosta de jogar online?"],["A Marco non piace la fotografia, ma gli piacciono i fumetti.","Marco não gosta de fotografia, mas gosta de quadrinhos."],["Preferisco i giochi con una bella trama.","Prefiro jogos com um bom enredo."]]},
+v:"il tempo libero=o tempo livre;l'hobby=o hobby;il videogioco=o videogame;giocare a=jogar (algo);il giocatore=o jogador;la partita=a partida;il livello=o nível / a fase;il personaggio=o personagem;la missione=a missão;la trama=o enredo;il mondo aperto=o mundo aberto;salvare=salvar;caricare=carregar;vincere=vencer;perdere=perder;morire=morrer;la vita=a vida;il nemico=o inimigo;la squadra=o time;la grafica=os gráficos;la colonna sonora=a trilha sonora;il controller=o controle;il gioco di ruolo=o RPG;lo sparatutto=o jogo de tiro;il gioco d'avventura=o jogo de aventura;il gioco da tavolo=o jogo de tabuleiro;facile=fácil;difficile=difícil;divertente=divertido;noioso=chato;mi piace=eu gosto (de uma coisa);mi piacciono=eu gosto (de várias);non mi piace=não gosto;ti piace?=você gosta?;gli piace=ele gosta;le piace=ela gosta;preferire=preferir;preferisco=prefiro;adorare=adorar;odiare=odiar;appassionato di=apaixonado por;uscire con gli amici=sair com os amigos;il cinema=o cinema;il film=o filme;la serie=a série;la musica=a música;il concerto=o show;la canzone=a canção;ballare=dançar;cantare=cantar;disegnare=desenhar;dipingere=pintar;la palestra=a academia;correre=correr;nuotare=nadar;il calcio=o futebol;viaggiare=viajar;fare una passeggiata=dar uma caminhada;rilassarsi=relaxar;annoiarsi=entediar-se;ogni tanto=de vez em quando;per ore=por horas;insieme=juntos;da solo=sozinho;il commento=o comentário;iscriversi=inscrever-se;la diretta=a live;il canale=o canal;la recensione=a resenha / review;la sfida=o desafio",
+res:[["CiccioGamer89 / Favij (YouTube)","Gameplays em italiano nativo: rápido, use 10% do tempo e só por diversão."],["Sites Multiplayer.it e Everyeye.it","Reviews de jogos que você conhece; leia o primeiro parágrafo."],["Easy Italian (YouTube)","Busque «hobby» ou «tempo libero»: italianos falando dos passatempos."],["Learn Italian with Lucrezia","Vídeo sobre o verbo piacere."]],
+input:{r:"Easy Italian (hobby) + trailer de jogo em italiano",t:"Assista o vídeo de rua sobre passatempos; depois um trailer de um jogo que você ama, dublado em italiano."},
+shadow:"Trecho em que alguém conta do que gosta",
+read:{r:"Review de um jogo que você já jogou (Multiplayer.it ou Everyeye.it)",t:"Leia os 2 primeiros parágrafos. Como você conhece o jogo, deduza o vocabulário."},
+journal:"seus 3 jogos favoritos e por que você gosta deles.",
+interact:"pause e diga se VOCÊ gosta ou não do que a pessoa citou (mi piace / non mi piace).",
+role:"A IA é um gamer italiano que você conheceu online. Falem sobre jogos favoritos e combinem uma partida. Nível A2.",
+free:{r:"Seu jogo favorito em italiano",t:"Jogue com áudio e legendas em italiano; leia as falas em voz alta."},
+micro:"Enquanto joga, narre 1 minuto como streamer: «Adesso salvo e vado...».",
+dead:"Re-ouça o vídeo de hobbies; coloque uma playlist italiana na academia."},
+
+{it:"Il mio diario: cosa ho fatto ieri",pt:"O meu diário: o que eu fiz ontem",why:"O passado é o tempo das histórias. Com ele seu journaling vira um diário de verdade.",
+g:{t:"Passato prossimo com avere",x:"Forma: avere no presente + particípio. Particípios regulares: -are → -ato (lavorato), -ere → -uto (ricevuto), -ire → -ito (dormito). Irregulares frequentes: fatto, letto, scritto, visto, preso, detto, bevuto, deciso. «Ho mangiato» = comi.",ex:[["Ieri ho lavorato tutto il giorno.","Ontem trabalhei o dia todo."],["Stamattina ho scritto tre pagine sul mio diario.","Hoje de manhã escrevi três páginas no meu diário."],["Ho visto un film italiano e ho capito quasi tutto!","Vi um filme italiano e entendi quase tudo!"],["Non ho ancora finito il libro.","Ainda não terminei o livro."]]},
+v:"il diario=o diário;scrivere sul diario=escrever no diário;la pagina=a página;il pensiero=o pensamento;la giornata=o dia (duração);ieri sera=ontem à noite;l'altro ieri=anteontem;la settimana scorsa=a semana passada;il mese scorso=o mês passado;l'anno scorso=o ano passado;stamattina=hoje de manhã;fa=atrás (due giorni fa);già=já;non ancora=ainda não;ho mangiato=comi;ho lavorato=trabalhei;ho dormito=dormi;ho letto=li;ho scritto=escrevi;ho visto=vi;ho fatto=fiz;ho preso=peguei;ho detto=disse;ho avuto=tive;ho bevuto=bebi;ho comprato=comprei;ho incontrato=encontrei;ho parlato=falei;ho ascoltato=ouvi;ho giocato=joguei;ho scattato=fotografei;ho cucinato=cozinhei;ho studiato=estudei;ho finito=terminei;ho capito=entendi;ho deciso=decidi;ho chiamato=liguei;ho ricevuto=recebi;ho imparato=aprendi;felice=feliz;triste=triste;contento=contente;nervoso=nervoso;arrabbiato=irritado;preoccupato=preocupado;grato=grato;orgoglioso=orgulhoso;la gratitudine=a gratidão;il ricordo=a lembrança;la sorpresa=a surpresa;il problema=o problema;la soluzione=a solução;prima di tutto=antes de tudo;alla fine=no fim;per fortuna=por sorte;purtroppo=infelizmente;finalmente=finalmente;all'improvviso=de repente;mentre=enquanto;perché=porque / por quê;quindi=então / portanto;infatti=de fato;invece=em vez disso / já;tutto il giorno=o dia todo;quasi=quase;di nuovo=de novo;il momento=o momento;la lista=a lista;l'abitudine=o hábito;raccontare=contar",
+res:[["Italiano Automatico (podcast/YouTube)","Primeiro contato com italiano para estrangeiros em velocidade mais natural."],["YouTube: «bullet journal italiano»","Criadores italianos mostrando diários; vocabulário de papelaria e organização."],["Learn Italian with Lucrezia","Vídeo sobre passato prossimo."],["Assistente de IA","Correção do diário com o prompt do plano, todos os dias desta semana se quiser."]],
+input:{r:"Italiano Automatico ou vlog italiano de «weekend»",t:"Conteúdo em que alguém conta o que fez. Anote cada verbo no passado que ouvir."},
+shadow:"Trecho de alguém contando o que fez no fim de semana",
+read:{r:"Diário-modelo (gere com IA: 10 frases A2 no passato prossimo)",t:"Leia, sublinhe os particípios e reconte o texto em voz alta na 1ª pessoa."},
+journal:"«Ieri ho...»: 8 frases sobre o seu dia de ontem e como se sentiu.",
+interact:"pause e conte o que VOCÊ fez no mesmo período que a pessoa descreve.",
+role:"A IA é uma amiga italiana que pergunta sobre o seu fim de semana. Responda no passado com detalhes. Nível A2.",
+free:{r:"Seu caderno de journaling",t:"Decore uma página do diário em italiano (títulos, listas, gratidão) com calma."},
+micro:"Antes de dormir: 3 linhas — «Oggi ho..., Mi è piaciuto..., Domani voglio...».",
+dead:"Re-ouça o conteúdo de segunda; experimente um episódio do Italiano Automatico."},
+
+{it:"Viaggio in Italia: hotel e stazione",pt:"Viagem à Itália: hotel e estação",why:"Prepara a sua primeira viagem: check-in, trens e imprevistos, tudo no passado e no presente.",
+g:{t:"Passato prossimo com essere + verbos irregulares de movimento",x:"Verbos de movimento e mudança de estado usam essere, e o particípio concorda: sono andato (ele) / sono andata (ela) / siamo arrivati. Principais: andare, venire, partire, arrivare, tornare, uscire, entrare, restare/rimanere, stare (stato), nascere (nato), succedere (successo).",ex:[["Sono arrivata a Roma ieri sera.","Cheguei a Roma ontem à noite."],["Il treno è partito in ritardo.","O trem partiu atrasado."],["Siamo rimasti tre notti a Firenze.","Ficamos três noites em Florença."],["Cos'è successo? Hanno cancellato il volo.","O que aconteceu? Cancelaram o voo."]]},
+v:"il viaggio=a viagem;la vacanza=as férias;l'aeroporto=o aeroporto;il volo=o voo;l'aereo=o avião;la carta d'imbarco=o cartão de embarque;il passaporto=o passaporte;la valigia=a mala;il bagaglio a mano=a bagagem de mão;il ritardo=o atraso;in orario=no horário;partire=partir;la partenza=a partida;l'arrivo=a chegada;il treno regionale=o trem regional;l'alta velocità=o trem de alta velocidade;convalidare il biglietto=validar o bilhete;andata e ritorno=ida e volta;solo andata=só ida;la coincidenza=a conexão;l'albergo=o hotel;la reception=a recepção;la camera singola=o quarto individual;la camera doppia=o quarto duplo;la notte=a diária / noite;compreso=incluído;il documento=o documento;il soggiorno=a estadia;il turista=o turista;la guida=o guia;il centro storico=o centro histórico;visitare=visitar;noleggiare=alugar (veículo);la macchina=o carro;sono andato/a=fui;sono arrivato/a=cheguei;sono partito/a=parti;sono tornato/a=voltei;sono stato/a=estive;sono uscito/a=saí;sono entrato/a=entrei;sono rimasto/a=fiquei;sono venuto/a=vim;sono nato/a=nasci;sono salito/a=subi / embarquei;sono sceso/a=desci;è successo=aconteceu;l'ufficio turistico=o posto de turismo;la cartolina=o cartão-postal;il ricordino=a lembrancinha;lo sciopero=a greve;cancellato=cancelado;perso=perdido;aiuto!=socorro!;la ricevuta=o recibo;la tassa di soggiorno=a taxa turística;la colazione inclusa=café da manhã incluso;l'ascensore=o elevador;il piano=o andar;il pianterreno=o térreo;la vista=a vista;la costa=o litoral;il posto=o assento / lugar;prenotato=reservado;il controllore=o fiscal do trem;la stazione centrale=a estação central;la biglietteria=a bilheteria;il bancomat=o caixa eletrônico;la cassaforte=o cofre;il pieno=o tanque cheio",
+res:[["Coffee Break Italian","Episódios sobre hotel, trem e viagem."],["Easy Italian (YouTube)","Busque «in stazione» ou «viaggiare in treno in Italia»."],["Sites Trenitalia e Italo","Abra em italiano e simule a compra de uma passagem Roma–Firenze (sem comprar)."],["Learn Italian with Lucrezia","Vídeo sobre essere ou avere no passato prossimo."]],
+input:{r:"Coffee Break Italian ou Easy Italian (estação/hotel)",t:"Conteúdo sobre viajar de trem ou fazer check-in. Anote as frases que você usaria de verdade."},
+shadow:"Diálogo de check-in no hotel",
+read:{r:"Site Trenitalia ou Italo em italiano",t:"Simule uma busca Roma–Firenze: leia horários, classes e condições da passagem."},
+journal:"conte uma viagem que você já fez (sono andato/a, sono rimasto/a...).",
+interact:"pause e responda como hóspede/passageiro antes do personagem.",
+role:"Check-in num hotel em Veneza com um problema: a reserva não aparece. A IA é o recepcionista. Resolva com calma. Nível A2.",
+free:{r:"Vlog de viagem pela Itália",t:"Escolha a cidade dos seus sonhos e assista um vlog sobre ela."},
+micro:"Planeje em voz alta a viagem dos sonhos: «Prima vado a..., poi...».",
+dead:"Re-ouça o check-in; ouça um episódio de viagem do Coffee Break Italian."},
+
+{it:"Libri e lettura: dare un'opinione",pt:"Livros e leitura: dar opinião",why:"Dar opinião com segurança é o salto do A1 para o A2 e base para reuniões de trabalho no futuro.",
+g:{t:"Pronomes diretos (lo, la, li, le) + «secondo me / penso che»",x:"Os pronomes diretos substituem o objeto e vêm antes do verbo: «Leggi il libro? Sì, lo leggo». Lo, la, li, le (+ mi, ti, ci, vi). No passato prossimo: «l'ho letto / l'ho letta». Para opinar: secondo me, per me, penso che, credo che (+ subjuntivo, mais adiante; por enquanto use frases fixas).",ex:[["Secondo me, il finale è troppo lento.","Na minha opinião, o final é lento demais."],["Hai letto «Marcovaldo»? Sì, l'ho letto l'anno scorso.","Você leu «Marcovaldo»? Sim, li no ano passado."],["Questo libro lo consiglio a tutti.","Este livro eu recomendo a todos."],["Non sono d'accordo, mi è piaciuto molto.","Discordo, gostei muito."]]},
+v:"il romanzo=o romance;il racconto=o conto;la raccolta=a coletânea;il saggio=o ensaio;la poesia=a poesia;il fumetto=a história em quadrinhos;l'autore / l'autrice=o autor / a autora;lo scrittore=o escritor;il lettore=o leitor;il protagonista=o protagonista;il finale=o final;il capitolo=o capítulo;la copertina=a capa;il titolo=o título;la storia=a história;ambientato a=ambientado em;raccontare=contar;descrivere=descrever;consigliare=recomendar;prestare=emprestar;rileggere=reler;sottolineare=sublinhar;la recensione=a resenha;il genere=o gênero;il giallo=o romance policial;la fantascienza=a ficção científica;il classico=o clássico;secondo me=na minha opinião;penso che=acho que;credo che=acredito que;sono d'accordo=concordo;non sono d'accordo=discordo;mi è piaciuto=gostei (dele);mi è sembrato=me pareceu;interessante=interessante;coinvolgente=envolvente;lento=lento;profondo=profundo;commovente=comovente;scritto bene=bem escrito;lo=o (pronome);la=a (pronome);li=os (pronome);le=as (pronome);lo leggo=eu o leio;l'ho letto=eu o li;lo consiglio=eu o recomendo;il prestito=o empréstimo;l'e-book=o e-book;il lettore digitale=o leitor digital;la frase=a frase;la parola=a palavra;il significato=o significado;il messaggio=a mensagem;il tema=o tema;il punto di vista=o ponto de vista;il dettaglio=o detalhe;insomma=enfim;comunque=de qualquer forma;per esempio=por exemplo;la trama=o enredo;l'inizio=o começo;la fine=o fim;il lettore forte=o leitor assíduo;la lettura=a leitura;il segnalibro=o marcador de página;la casa editrice=a editora;la libreria indipendente=a livraria independente;l'opinione=a opinião;il personaggio=o personagem",
+res:[["Graded readers Alma Edizioni","Séries «Italiano facile» e «Letture graduate», nível A1–A2: escolha um e leia até o fim."],["YouTube: booktuber italiano","Busque «libri consigliati» ou «recensione libro»."],["LingQ ou Readlang","Leia com tradução de palavras e crie cartões direto do texto."],["Learn Italian with Lucrezia","Vídeo sobre pronomi diretti."]],
+input:{r:"Booktuber italiano (recensione libro)",t:"Escolha um vídeo sobre um livro que você conhece. Anote como a pessoa dá opinião."},
+shadow:"Trecho em que o booktuber recomenda um livro",
+read:{r:"Seu graded reader (Alma Edizioni)",t:"Leia 1 capítulo. No fim, diga em voz alta: o que aconteceu e o que você achou."},
+journal:"resenha curta de um livro que você ama: trama, personagem e opinião.",
+interact:"pause depois de cada opinião e diga se concorda (sono d'accordo / non sono d'accordo) e por quê.",
+role:"Clube do livro em Milão: a IA é uma leitora que pergunta sobre o seu livro favorito e discorda de você. Defenda sua opinião. Nível A2.",
+free:{r:"Graded reader",t:"Leia por prazer, sem dicionário, só pelo enredo."},
+micro:"Ao terminar algo (filme, série, post), dê uma nota em italiano: «Secondo me è...».",
+dead:"Re-ouça a resenha; leia 5 páginas do graded reader antes de dormir."},
+
+{it:"Il lavoro: comunicazione e marketing",pt:"Trabalho: comunicação e marketing",why:"Primeiro passo rumo ao seu objetivo profissional: falar da sua área e escrever um e-mail educado.",
+g:{t:"Verbos modais (dovere, potere, volere) + tratamento formal Lei",x:"Modais + infinitivo: devo/potere/voglio + verbo. Dovere: devo, devi, deve, dobbiamo, dovete, devono. Potere: posso, puoi, può, possiamo, potete, possono. Volere: voglio, vuoi, vuole, vogliamo, volete, vogliono. No trabalho use Lei (3ª pessoa) e o condicional de cortesia: potrebbe, vorrei.",ex:[["Devo consegnare la presentazione entro venerdì.","Preciso entregar a apresentação até sexta."],["Potrebbe mandarmi il report, per favore?","O senhor poderia me mandar o relatório, por favor?"],["Vorrei lavorare in un'agenzia di comunicazione.","Eu gostaria de trabalhar numa agência de comunicação."],["Gentile dottoressa Rossi, Le scrivo per...","Prezada doutora Rossi, escrevo-lhe para..."]]},
+v:"l'azienda=a empresa;l'agenzia=a agência;il cliente=o cliente;il capo=o chefe;il responsabile=o responsável / gerente;la riunione=a reunião;l'incontro=o encontro;la scadenza=o prazo;il progetto=o projeto;la campagna=a campanha;il marchio=a marca;il pubblico=o público;il target=o público-alvo;i social=as redes sociais;il post=o post;il contenuto=o conteúdo;la strategia=a estratégia;l'obiettivo=o objetivo;il budget=o orçamento;il risultato=o resultado;i dati=os dados;il report=o relatório;la presentazione=a apresentação;il comunicato stampa=o press release;l'ufficio stampa=a assessoria de imprensa;il curriculum=o currículo;il colloquio=a entrevista de emprego;l'esperienza=a experiência;la competenza=a competência;il portfolio=o portfólio;assumere=contratar;candidarsi=candidatar-se;dovere=dever / ter que;potere=poder;volere=querer;devo=preciso / devo;posso=posso;voglio=quero;potrebbe...?=o senhor poderia...?;Le scrivo per=escrevo-lhe para;gentile=prezado/a (e-mail);cordiali saluti=atenciosamente;in allegato=em anexo;rispondere=responder;inviare=enviar;la mail=o e-mail;la chiamata=a ligação;la videochiamata=a videochamada;organizzare=organizar;pianificare=planejar;lanciare=lançar;misurare=medir;migliorare=melhorar;condividere=compartilhar;la proposta=a proposta;l'idea=a ideia;il feedback=o feedback;in tempo=a tempo;urgente=urgente;puntuale=pontual;lo stipendio=o salário;a tempo pieno=em tempo integral;il contratto=o contrato;consegnare=entregar;entro=até (prazo);il collega=o colega;la squadra=a equipe;il lancio=o lançamento;la pubblicità=a publicidade;il copywriter=o redator publicitário",
+res:[["Easy Italian (YouTube)","Busque «lavoro in Italia» ou entrevistas sobre trabalho."],["LinkedIn em italiano","Siga 10 profissionais e agências italianas de marketing; leia os posts."],["Ninja Marketing (site)","Leia só títulos e primeiros parágrafos; é conteúdo nativo da sua área."],["Learn Italian with Lucrezia","Vídeos sobre verbos modais e e-mail formal."]],
+input:{r:"Easy Italian (trabalho) ou post do LinkedIn em italiano",t:"Conteúdo sobre profissões ou rotina de trabalho. Anote como falam do próprio emprego."},
+shadow:"Trecho em que alguém descreve o próprio trabalho",
+read:{r:"3 vagas reais de «social media manager» em site italiano",t:"Leia as vagas, sublinhe requisitos que você já cumpre e liste-os em italiano."},
+journal:"um e-mail formal se apresentando a uma agência italiana (5–8 frases).",
+interact:"pause e descreva VOCÊ o seu trabalho no mesmo formato.",
+role:"Entrevista de emprego simplificada numa agência em Milão. A IA é a recrutadora; fale da sua experiência e do seu portfólio. Nível A2.",
+free:{r:"Campanhas italianas famosas no YouTube",t:"Assista comerciais italianos (busque «spot pubblicitario») e analise como profissional."},
+micro:"No seu trabalho real, traduza mentalmente o título de 1 tarefa por dia.",
+dead:"Re-ouça o conteúdo de segunda; leia 3 posts italianos no LinkedIn na fila."},
+
+{it:"Progetti e futuro",pt:"Planos e futuro + revisão da fase 1",why:"Fechar a fase falando dos seus planos na Itália e revisando as 11 semanas anteriores.",
+g:{t:"Futuro semplice",x:"-are e -ere → -erò, -erai, -erà, -eremo, -erete, -eranno (lavorerò, leggerò); -ire → -irò (partirò). Irregulares: sarò, avrò, andrò, farò, potrò, dovrò, vedrò, vivrò, verrò, vorrò. Na fala, muitas vezes o presente basta para futuro próximo: «Domani vado a Roma».",ex:[["L'anno prossimo andrò in Italia.","Ano que vem vou para a Itália."],["Quando parlerò bene, cercherò lavoro a Milano.","Quando eu falar bem, vou procurar trabalho em Milão."],["Fra due anni sarò fluente, spero!","Daqui a dois anos serei fluente, espero!"],["Ce la farò, un passo alla volta.","Vou conseguir, um passo de cada vez."]]},
+v:"il futuro=o futuro;il piano=o plano;il sogno=o sonho;la meta=a meta / o destino;dopodomani=depois de amanhã;la prossima settimana=a semana que vem;il mese prossimo=o mês que vem;l'anno prossimo=o ano que vem;fra un anno=daqui a um ano;un giorno=um dia;sarò=serei / estarei;avrò=terei;andrò=irei;farò=farei;vivrò=viverei;lavorerò=trabalharei;parlerò=falarei;imparerò=aprenderei;visiterò=visitarei;tornerò=voltarei;vedrò=verei;potrò=poderei;dovrò=deverei;verrò=virei;trasferirsi=mudar-se;la decisione=a decisão;decidere=decidir;sperare=esperar (ter esperança);spero di=espero;sognare=sonhar;ho intenzione di=pretendo;pensare di=pensar em (fazer);forse=talvez;probabilmente=provavelmente;sicuramente=com certeza;magari=quem sabe / tomara;se=se;quando=quando;appena=assim que;la possibilità=a possibilidade;l'opportunità=a oportunidade;la sfida=o desafio;il cambiamento=a mudança;crescere=crescer;raggiungere=alcançar;riuscire a=conseguir;provare=tentar / experimentar;il corso=o curso;l'esame=o exame;il livello=o nível;fluente=fluente;la lingua=a língua;madrelingua=nativo/a;esercitarsi=praticar;il progresso=o progresso;la costanza=a constância;la pazienza=a paciência;la motivazione=a motivação;la carriera=a carreira;il trasloco=a mudança (de casa);in bocca al lupo=boa sorte;crepi!=(resposta a «in bocca al lupo»);ce la farò=vou conseguir;un passo alla volta=um passo de cada vez;il traguardo=a conquista / linha de chegada;festeggiare=comemorar;fra poco=daqui a pouco;il viaggio=a viagem;il coraggio=a coragem;la fiducia=a confiança",
+res:[["Italiano Automatico","Episódios sobre motivação e aprendizado de idiomas: tema perfeito para fechar a fase."],["Pasta 99 do barril","Reveja um vídeo que era difícil na semana 1 e compare a compreensão."],["Anki","Revisão geral: suspenda os cartões fáceis demais."],["Teste de nivelamento online gratuito","Faça no domingo para confirmar o A2."]],
+input:{r:"Italiano Automatico (motivação / aprender idiomas)",t:"Episódio sobre planos ou aprendizado. Anote 5 frases no futuro."},
+shadow:"Trecho do episódio de segunda sobre planos",
+read:{r:"Seu próprio diário das semanas 8–11",t:"Releia suas entradas corrigidas e escolha as 5 melhores frases para o Anki."},
+journal:"«Fra un anno...»: seus planos para o italiano, a carreira e a Itália.",
+interact:"pause e responda: e VOCÊ, o que fará no futuro?",
+role:"Videochamada com uma amiga italiana: conte o que aprendeu em 3 meses e os planos para a viagem e a carreira. Nível A2.",
+free:{r:"Pasta 99 + teste de nível",t:"Assista de novo um vídeo difícil da semana 1 e faça o teste de nivelamento. Comemore!"},
+micro:"Toda manhã, diga uma frase no futuro: «Oggi farò...».",
+dead:"Re-ouça episódios das semanas 1 a 3: perceba quanto ficou fácil."}
+];
+const DN=["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"],DS=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
+const AI="Assistente de IA (modo de voz)";
+const plan=(w,n)=>[
+ [[15,"Input focado",w.input.r,w.input.t],[15,"Sentence mining","Language Reactor + Anki","Volte ao conteúdo e tire 5 a 8 frases com só uma coisa nova."]],
+ [[15,"Shadowing",w.shadow,"Trecho de 1 a 2 minutos do conteúdo de segunda."],[15,"Flashcards","Anki","Revise os cartões e adicione as palavras de hoje."]],
+ [[15,"Leitura ativa",w.read.r,w.read.t],[15,"Journaling + IA","Caderno + assistente de IA","Escreva 5 a 8 frases: "+w.journal]],
+ [[15,"Interação com conteúdo",w.input.r+" (rever)","Pause antes das falas e responda: "+w.interact],[15,"Caça às lacunas","Reverso Context, WordReference ou IA","Pesquise o que você não conseguiu dizer ontem e hoje."]],
+ [[15,"Chorusing",w.shadow,"O mesmo trecho de terça, falado junto com o áudio."],[15,"Gramática","Learn Italian with Lucrezia","Tópico: "+w.g.t+"."]],
+ [[15,"Roleplay por voz",AI,w.role],[15,"Revisão de erros","Caderno","Os 5 erros que a IA apontou no roleplay."]],
+ [[15,"Sessão livre",w.free.r,w.free.t],[15,"Planejamento","Barril de conteúdos",n<12?"Abasteça o barril para a semana "+(n+1)+" e revise o vocabulário.":"Revise o vocabulário e escolha conteúdos da fase 2."]]
+];
+const TECH={
+"Input focado":["Coloque legenda em italiano (nunca em português).","Assista ou ouça inteiro uma vez, sem pausar.","Na segunda vez, pause nas frases que quase entendeu.","Anote 3 frases que você quer roubar."],
+"Sentence mining":["Volte às frases anotadas.","Escolha só as que têm UMA coisa nova.","Copie a frase inteira (com áudio, se der) para o Anki.","Destaque a parte nova no cartão."],
+"Shadowing":["Ouça o trecho 2× lendo a transcrição.","Dê play e repita com 1 segundo de atraso.","Faça 3 a 5 rodadas, cada vez mais perto do original.","Grave a última e compare com o áudio."],
+"Flashcards":["Faça primeiro as revisões do dia.","Adicione no máximo 10 cartões novos.","Diga cada frase em voz alta ao virar o cartão.","Errou 3×? Reescreva o cartão com outra frase."],
+"Leitura ativa":["Leia o texto inteiro sem dicionário.","Releia e sublinhe 3 a 5 expressões úteis.","Pesquise só o que impede entender a ideia.","Resuma em 2 frases em voz alta."],
+"Journaling + IA":["Escreva 5 a 8 frases sem consultar nada.","Cole o texto na IA com o prompt abaixo.","Leia cada correção e a explicação.","Copie à mão as 2 correções mais importantes."],
+"Interação com conteúdo":["Use um vídeo que você JÁ assistiu.","Pause antes de cada fala importante.","Responda ao personagem em voz alta.","Anote tudo o que você não conseguiu dizer."],
+"Caça às lacunas":["Pegue a lista de «não consegui dizer».","Pesquise como um nativo diria cada item.","Diga cada frase em voz alta 2×.","Envie as melhores para o Anki."],
+"Chorusing":["Escolha 1 a 3 frases do trecho.","Coloque em loop.","Fale JUNTO, ao mesmo tempo que o áudio.","Imite melodia e ritmo, 10 a 20 vezes."],
+"Gramática":["Leia a explicação na aba Semana.","Veja 1 vídeo curto sobre o tópico.","Escreva 5 frases suas usando a estrutura.","Procure a estrutura no conteúdo da semana."],
+"Roleplay por voz":["Abra o modo de voz da IA.","Cole o prompt abaixo e comece.","Fale por 10 minutos sem pedir correção.","No fim, peça os 5 erros principais."],
+"Revisão de erros":["Liste os erros apontados pela IA.","Escreva a versão correta de cada um.","Diga cada frase corrigida em voz alta 2×.","Leve 2 delas para o Anki."],
+"Sessão livre":["Escolha algo só pelo prazer.","Sem pausar e sem dicionário.","Repare em quanto você já entende.","Anote 1 coisa que te surpreendeu."],
+"Planejamento":["Escolha 5 a 7 conteúdos no Barril.","Revise o vocabulário da semana.","Confira o progresso na aba Semana.","Ajuste os horários dos seus momentos."]
+};
+const PROMPT={
+"Journaling + IA":"Corrija meu texto em italiano (nível A2). Liste cada erro com uma explicação de 1 linha em português. Depois reescreva o texto como um italiano escreveria, mantendo meu estilo.",
+"Roleplay por voz":w=>"Vamos fazer um roleplay em italiano. Situação: "+w.role+" Fale só italiano, com frases curtas. Só me corrija no final: me dê os 5 erros mais importantes e 5 expressões naturais que eu deveria ter usado."
+};
+const KINDS={
+ reouvir:{n:"Re-ouvir",f:w=>"Re-ouça: "+w.shadow+". Áudio conhecido rende mais nos tempos mortos."},
+ podcast:{n:"Podcast novo",f:w=>"Episódio novo de "+w.input.r+" (ou outro podcast do Barril no seu nível)."},
+ social:{n:"Redes sociais",f:()=>"Reels e TikTok em italiano no feed treinado, ou 10 cartões do Anki."},
+ leitura:{n:"Leitura",f:w=>"Leitura leve: "+w.read.r+"."},
+ longo:{n:"Áudio longo",f:()=>"Podcast mais longo (Coffee Break Italian, Italiano Automatico) ou playlist «Italiano ogni giorno»."},
+ game:{n:"Games / vídeo",f:()=>"Gameplay ou vídeo do Barril em italiano, só por diversão."}
+};
+const DEFM=[{id:"a",t:"07:00",name:"Café da manhã",k:"reouvir"},{id:"b",t:"08:00",name:"Transporte / caminhada",k:"podcast"},{id:"c",t:"12:30",name:"Almoço e filas",k:"social"},{id:"d",t:"18:30",name:"Academia",k:"longo"},{id:"e",t:"20:00",name:"Cozinha e louça",k:"reouvir"},{id:"f",t:"22:30",name:"Antes de dormir",k:"leitura"}];
+const BAR=[
+{n:"Coffee Break Italian",ty:"Podcast",d:20,lv:"A1–A2",tag:"Cotidiano",u:"Aulas em episódios curtos; ótimo para começar.",q:"Coffee Break Italian"},
+{n:"Simple Italian Podcast",ty:"Podcast",d:15,lv:"A2",tag:"Cotidiano",u:"Só em italiano, lento e claro, de Simone Pols.",q:"Simple Italian Podcast Simone Pols"},
+{n:"Italiano Bello",ty:"Podcast",d:10,lv:"A1–A2",tag:"Cotidiano",u:"Episódios curtos com transcrição: bom para shadowing.",q:"Italiano Bello podcast"},
+{n:"Italiano Automatico",ty:"Podcast",d:20,lv:"A2–B1",tag:"Aprender idiomas",u:"Italiano natural para estrangeiros; motivação e cultura.",q:"Italiano Automatico"},
+{n:"The Italian Coach",ty:"Podcast",d:25,lv:"A2–B1",tag:"Aprender idiomas",u:"Aprender pelos seus interesses, com input compreensível.",q:"The Italian Coach Moreno Pontoriero"},
+{n:"News in Slow Italian",ty:"Podcast",d:15,lv:"A2–B1",tag:"Atualidade",u:"Notícias lidas devagar; bom a partir da semana 8.",q:"News in Slow Italian"},
+{n:"Podcast Italiano (Davide Gemello)",ty:"Podcast",d:30,lv:"B1",tag:"Cultura",u:"Meta da fase 2; teste 1× por mês e veja quanto entende.",q:"Podcast Italiano Davide"},
+{n:"IAB Italia Podcast",ty:"Podcast",d:30,lv:"B2",tag:"Marketing",u:"Marketing e comunicação digital; guarde para a fase 4.",q:"IAB Italia Podcast"},
+{n:"Easy Italian",ty:"Vídeo",d:10,lv:"A1–B1",tag:"Cotidiano",u:"Entrevistas na rua com legenda em italiano.",q:"Easy Italian"},
+{n:"Learn Italian with Lucrezia",ty:"Vídeo",d:12,lv:"A1–A2",tag:"Gramática",u:"Gramática explicada de forma leve; use como lupa.",q:"Learn Italian with Lucrezia"},
+{n:"Peppa Pig in italiano",ty:"Vídeo",d:5,lv:"A1",tag:"Cotidiano",u:"Episódios de 5 minutos, frases simples: ótimo na fila.",q:"Peppa Pig italiano episodi"},
+{n:"Tutorial di fotografia",ty:"Vídeo",d:15,lv:"A2",tag:"Fotografia",u:"Você já conhece o assunto: o contexto ensina.",q:"tutorial fotografia principianti"},
+{n:"Stefano Tiozzo",ty:"Vídeo",d:20,lv:"Nativo",tag:"Fotografia",u:"Fotografia de viagem e natureza; 10% do tempo, sem pressão.",q:"Stefano Tiozzo"},
+{n:"CiccioGamer89",ty:"Vídeo",d:25,lv:"Nativo",tag:"Games",u:"Gameplay rápido e cheio de gíria; só por diversão.",q:"CiccioGamer89"},
+{n:"Favij",ty:"Vídeo",d:20,lv:"Nativo",tag:"Games",u:"Gameplays e reações em italiano.",q:"Favij"},
+{n:"Booktuber italiano",ty:"Vídeo",d:15,lv:"A2–B1",tag:"Leitura",u:"Resenhas e recomendações; modelo para dar opinião.",q:"libri consigliati booktuber"},
+{n:"Bullet journal italiano",ty:"Vídeo",d:12,lv:"A2",tag:"Journaling",u:"Vocabulário de diário, papelaria e organização.",q:"bullet journal italiano"},
+{n:"Spot pubblicitari italiani",ty:"Vídeo",d:5,lv:"A2–B1",tag:"Marketing",u:"Comerciais italianos para analisar como profissional.",q:"spot pubblicitario italiano"},
+{n:"Marco Montemagno",ty:"Vídeo",d:10,lv:"B1+",tag:"Marketing",u:"Negócios e digital; guarde para a fase 3.",q:"Marco Montemagno"},
+{n:"Extr@ in italiano",ty:"Série",d:25,lv:"A1–A2",tag:"Cotidiano",u:"Sitcom feita para estudantes; fala clara e repetitiva.",q:"Extra italiano episodio 1"},
+{n:"Skam Italia",ty:"Série",d:25,lv:"A2–B1",tag:"Cotidiano",u:"Jovens em Roma; use legenda em italiano.",q:"Skam Italia"},
+{n:"Summertime",ty:"Série",d:40,lv:"B1",tag:"Cotidiano",u:"Netflix, verão na costa italiana; ritmo tranquilo.",q:"Summertime serie Netflix"},
+{n:"L'amica geniale",ty:"Série",d:55,lv:"B1+",tag:"Leitura",u:"Adaptação de Elena Ferrante; ótima depois de ler o livro.",q:"L'amica geniale serie"},
+{n:"Seu jogo em italiano",ty:"Série",d:30,lv:"A2+",tag:"Games",u:"Seu jogo favorito com áudio e legenda em italiano: história longa e envolvente.",q:"Configurações do jogo > Idioma > Italiano"},
+{n:"Graded reader «Italiano facile» (Alma)",ty:"Texto",d:20,lv:"A1–A2",tag:"Leitura",u:"Histórias curtas graduadas; um capítulo por sessão.",q:"Alma Edizioni Italiano facile"},
+{n:"Legendas de fotógrafos no Instagram",ty:"Texto",d:5,lv:"A2",tag:"Fotografia",u:"Como descrevem luz, lugar e emoção.",q:"#fotografiaitaliana"},
+{n:"Reviews no Multiplayer.it",ty:"Texto",d:10,lv:"A2–B1",tag:"Games",u:"Review de um jogo que você conhece: 2 parágrafos.",q:"Multiplayer.it recensione"},
+{n:"Everyeye.it",ty:"Texto",d:10,lv:"A2–B1",tag:"Games",u:"Notícias de games em italiano.",q:"Everyeye.it"},
+{n:"Marcovaldo (Italo Calvino)",ty:"Texto",d:15,lv:"B1",tag:"Leitura",u:"Contos curtos e divertidos; primeiro livro nativo.",q:"Marcovaldo Calvino"},
+{n:"Ninja Marketing",ty:"Texto",d:10,lv:"B1+",tag:"Marketing",u:"Títulos e primeiros parágrafos; vocabulário da sua área.",q:"Ninja Marketing"},
+{n:"Posts de agências no LinkedIn",ty:"Texto",d:5,lv:"A2–B1",tag:"Marketing",u:"Siga 10 agências italianas; leia 1 post por dia.",q:"agenzia di comunicazione Milano LinkedIn"}
+];
+const DUR=[["all","Qualquer"],["s","Até 10 min"],["m","10–30 min"],["l","Mais de 30"]],TYP=["Todos","Podcast","Vídeo","Série","Texto"];
+const CHK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-10"/></svg>';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const $=i=>document.getElementById(i);
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const pd=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
+const mon=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const KEY="italiano-ogni-giorno-v1";
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}
+if(!S||typeof S!=="object")S={};
+S.start=S.start||ymd(mon(new Date()));S.time=S.time||"19:00";S.moms=Array.isArray(S.moms)?S.moms:DEFM.map(m=>({...m}));S.days=S.days||{};S.seen=S.seen||{};S.best=S.best||0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let view="hoje",fT="Todos",fD="all",iTab=0,editing=null;
+const now=()=>new Date();
+const wi=d=>Math.max(0,Math.min(11,Math.round((mon(d)-pd(S.start))/6048e5)));
+const di=d=>(d.getDay()+6)%7;
+const dayOk=d=>{const c=(S.days[ymd(d)]||{});return !!(c.b1&&c.b2)};
+const streak=()=>{let d=now(),n=0;if(!dayOk(d))d=add(d,-1);while(dayOk(d)&&n<4000){n++;d=add(d,-1)}return n};
+
+function items(){
+ const d=now(),w=W[wi(d)],bl=plan(w,wi(d)+1)[di(d)],vs=w.v.split(";").map(s=>s.split("=")),per=Math.ceil(vs.length/7),ws=vs.slice(di(d)*per,di(d)*per+per);
+ const first=(S.moms.map(m=>m.t).sort()[0])||"07:00";
+ const L=[{id:"micro",t:first<"07:00"?first:"07:00",tag:"Micro-hábito",tt:"Micro-hábito da semana",sb:w.micro,o:0}];
+ S.moms.forEach((m,i)=>L.push({id:"m-"+m.id,t:m.t,tag:"Tempo morto",tt:m.name,sb:KINDS[m.k]?KINDS[m.k].f(w):"",o:1+i}));
+ L.push({id:"b1",t:S.time,tag:"Imersão ativa · 15 min",tt:bl[0][1],sb:bl[0][2],go:0,o:50},{id:"b2",t:S.time,tag:"Imersão ativa · 15 min",tt:bl[1][1],sb:bl[1][2],go:1,o:51},{id:"anki",t:S.time,tag:"Vocabulário",tt:"Palavras de hoje no Anki",sb:"",words:ws,o:52},{id:"diario",t:"22:00",tag:"Micro-hábito",tt:"3 linhas no diário",sb:"Oggi ho... · Mi è piaciuto... · Domani voglio...",o:60});
+ return L.sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:a.o-b.o);
+}
+function toggle(id){const k=ymd(now()),c=S.days[k]=S.days[k]||{};c[id]=c[id]?0:1;if(!c[id])delete c[id];S.best=Math.max(S.best,streak());save();render()}
+
+function hoje(){
+ const d=now(),h=d.getHours(),L=items(),c=S.days[ymd(d)]||{},n=L.filter(x=>c[x.id]).length,p=Math.round(n/L.length*100),w=W[wi(d)];
+ $("greet").textContent=h<12?"Buongiorno!":h<18?"Buon pomeriggio!":"Buonasera!";
+ $("hdate").textContent=d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+ const s=streak();$("pstreak").textContent=s+(s===1?" dia seguido":" dias seguidos");
+ $("pweek").textContent="Semana "+(wi(d)+1)+" · "+w.it;
+ $("arc").setAttribute("stroke-dashoffset",314-314*p/100);
+ $("rpct").innerHTML=p+"%<small>de hoje</small>";
+ $("today").innerHTML=L.map(x=>`<li class="it ${c[x.id]?"done":""}"><button class="ck" type="button" data-t="${x.id}" aria-pressed="${!!c[x.id]}" aria-label="Concluir: ${esc(x.tt)}">${CHK}</button><div><div class="tm">${esc(x.t)}<span>${x.tag}</span></div><div class="tt">${esc(x.tt)}</div>${x.sb?`<div class="sb">${esc(x.sb)}</div>`:""}${x.words?`<div class="words" lang="it">${x.words.map(v=>`<span>${esc(v[0])}</span>`).join("")}</div>`:""}${x.go!=null?`<button class="go" type="button" data-go="${x.go}">Como fazer →</button>`:""}</div></li>`).join("");
+ $("cel").innerHTML=dayOk(d)?`<div class="cel">Sessão de hoje concluída. Bravo! Sua sequência está em ${s} ${s===1?"dia":"dias"}.</div>`:"";
+}
+
+function momentos(){
+ const w=W[wi(now())],ks=Object.entries(KINDS);
+ $("moms").innerHTML=S.moms.slice().sort((a,b)=>a.t<b.t?-1:1).map(m=>editing===m.id?`<div class="card"><div class="form" style="margin-top:0"><div class="row2"><div><label for="et">Horário</label><input type="time" id="et" value="${esc(m.t)}"></div><div><label for="ek">O que consumir</label><select id="ek">${ks.map(([k,v])=>`<option value="${k}" ${k===m.k?"selected":""}>${v.n}</option>`).join("")}</select></div></div><div><label for="en">Momento</label><input id="en" value="${esc(m.name)}"></div><div class="row2"><button class="btn pri" type="button" data-save="${m.id}">Salvar</button><button class="btn ghost" type="button" data-del="${m.id}">Excluir</button></div></div></div>`:`<div class="card mrow"><div class="mt">${esc(m.t)}</div><div><div class="tt">${esc(m.name)}</div><div class="kind">${KINDS[m.k]?KINDS[m.k].n:""}</div><div class="sb" lang="pt">${KINDS[m.k]?esc(KINDS[m.k].f(w)):""}</div></div><button class="ib" type="button" data-ed="${m.id}" aria-label="Editar ${esc(m.name)}">Editar</button></div>`).join("")||`<p class="mute">Nenhum momento ainda. Adicione o primeiro.</p>`;
+}
+
+function barril(){
+ const cnt=Object.keys(S.seen).length;$("bcount").textContent=`Conteúdos para o seu nível e interesses. Já consumidos: ${cnt} de ${BAR.length}.`;
+ $("ftype").innerHTML=TYP.map(t=>`<button type="button" data-ft="${t}" aria-pressed="${t===fT}">${t}</button>`).join("");
+ $("fdur").innerHTML=DUR.map(([k,t])=>`<button type="button" data-fd="${k}" aria-pressed="${k===fD}">${t}</button>`).join("");
+ const L=BAR.map((b,i)=>({...b,i})).filter(b=>(fT==="Todos"||b.ty===fT)&&(fD==="all"||(fD==="s"?b.d<=10:fD==="m"?b.d>10&&b.d<=30:b.d>30)));
+ $("blist").innerHTML=L.map(b=>`<div class="card bi"><div><h3>${esc(b.n)}</h3><div class="meta"><span class="ty">${b.ty}</span><span>~${b.d} min</span><span>${b.lv}</span><span>${b.tag}</span></div><div class="sb">${esc(b.u)}</div><div class="q">Busque: <b lang="it">${esc(b.q)}</b></div></div><button class="seen" type="button" data-seen="${b.i}" aria-pressed="${!!S.seen[b.i]}" aria-label="Marcar ${esc(b.n)} como consumido">${CHK.replace('#fff','currentColor')}</button></div>`).join("")||`<p class="mute">Nada com esse filtro. Tente outra duração.</p>`;
+}
+
+let tEnd=0,tLeft=900e3,tRun=false,tInt=null;
+function imersao(){
+ const d=now(),w=W[wi(d)],bl=plan(w,wi(d)+1)[di(d)],b=bl[iTab],st=TECH[b[1]]||[],c=S.days[ymd(d)]||{},id="b"+(iTab+1);
+ $("idate").textContent=DN[di(d)]+" · Semana "+(wi(d)+1)+": "+w.it;
+ $("itabs").innerHTML=bl.map((x,i)=>`<button type="button" data-it="${i}" aria-pressed="${i===iTab}">${c["b"+(i+1)]?"✓ ":""}${x[0]} min · ${i?"Bloco 2":"Bloco 1"}</button>`).join("");
+ const pr=PROMPT[b[1]],ptxt=typeof pr==="function"?pr(w):pr;
+ $("act").innerHTML=`<div class="kind">Bloco ${iTab+1} de 2</div><h3>${b[1]}</h3><div class="res">Recurso: ${esc(b[2])}</div><div class="what">${esc(b[3])}</div><ol class="steps">${st.map(s=>`<li>${s}</li>`).join("")}</ol>${ptxt?`<div class="what"><b>Prompt pronto</b><br>${esc(ptxt)}<div style="margin-top:8px"><button class="btn ghost" type="button" id="cp">Copiar prompt</button> <span id="cpm" class="mute" style="font-size:14px"></span></div></div>`:""}
+ <div class="timer"><div class="clock" id="clock">15:00</div></div><div class="tb"><button class="btn pri" type="button" id="tgo">Começar 15 min</button><button class="btn ghost" type="button" id="trs">Zerar</button></div>
+ <button class="btn full ${c[id]?"":"pri"}" style="margin-top:8px" type="button" data-t="${id}">${c[id]?"Concluído ✓ (toque para desfazer)":"Marcar bloco como concluído"}</button>`;
+ if(ptxt)$("cp").onclick=()=>{try{navigator.clipboard.writeText(ptxt).then(()=>$("cpm").textContent="Copiado!",()=>$("cpm").textContent="Não foi possível copiar.")}catch(e){$("cpm").textContent="Não foi possível copiar."}};
+ $("tgo").onclick=()=>{if(tRun){tLeft=Math.max(0,tEnd-Date.now());tRun=false;clearInterval(tInt)}else{tEnd=Date.now()+tLeft;tRun=true;tInt=setInterval(tick,250)}tick()};
+ $("trs").onclick=()=>{tRun=false;clearInterval(tInt);tLeft=900e3;tick()};
+ tick();
+}
+function tick(){
+ const ms=tRun?Math.max(0,tEnd-Date.now()):tLeft,s=Math.ceil(ms/1000),el=$("clock");
+ if(el)el.textContent=pad(Math.floor(s/60))+":"+pad(s%60);
+ const g=$("tgo");if(g)g.textContent=tRun?"Pausar":ms<900e3&&ms>0?"Continuar":"Começar 15 min";
+ if(tRun&&ms<=0){tRun=false;clearInterval(tInt);tLeft=900e3;const k=ymd(now()),c=S.days[k]=S.days[k]||{};c["b"+(iTab+1)]=1;S.best=Math.max(S.best,streak());save();if(el)el.textContent="Fatto!";render()}
+}
+
+function semana(){
+ const d=now(),i=wi(d),w=W[i],m=mon(d);
+ $("theme").innerHTML=`<div class="wk">Tema da semana ${i+1} de 12</div><h3 lang="it">${w.it}</h3><p>${w.pt}</p><p style="opacity:.9;font-size:15px">${w.why}</p>`;
+ let ses=0,min=0,mm=0;const cols=DS.map((n,j)=>{const x=add(m,j),c=S.days[ymd(x)]||{},b=(c.b1?1:0)+(c.b2?1:0);ses+=b===2;min+=b*15;mm+=Object.keys(c).filter(k=>k.startsWith("m-")).length;return `<div class="wd ${j===di(d)?"now":""}"><i><em style="height:${b*50}%"></em></i>${n}</div>`});
+ $("st1").textContent=streak();$("st2").textContent=ses+"/7";$("st3").textContent=min;
+ $("wdays").innerHTML=cols.join("");
+ $("wsum").textContent=`Melhor sequência: ${S.best} ${S.best===1?"dia":"dias"} · Tempos mortos aproveitados nesta semana: ${mm}.`;
+ $("gh").textContent="Gramática: "+w.g.t;
+ $("gram").innerHTML=`<p>${w.g.x}</p><ul class="ex">${w.g.ex.map(e=>`<li><span lang="it">${e[0]}</span><i>${e[1]}</i></li>`).join("")}</ul>`;
+ vocab();$("sstart").value=S.start;$("stime").value=S.time;
+}
+function vocab(){const w=W[wi(now())],q=$("vq").value.trim().toLowerCase(),vs=w.v.split(";").map(s=>s.split("=")),f=vs.filter(x=>!q||(x[0]+" "+x[1]).toLowerCase().includes(q));$("vsum").textContent="Vocabulário da semana ("+vs.length+" palavras)";$("vg").innerHTML=f.map(x=>`<div><b lang="it">${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join("")}
+
+function render(){({hoje,momentos,barril,imersao,semana})[view]()}
+function show(v,top){view=v;document.querySelectorAll("main>section").forEach(s=>s.hidden=s.id!=="v-"+v);document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"page":"false"));try{history.replaceState(null,"","#"+v)}catch(e){}render();if(top!==false)scrollTo(0,0)}
+
+document.addEventListener("click",e=>{
+ const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.v)show(t.dataset.v);
+ else if(t.dataset.t)toggle(t.dataset.t);
+ else if(t.dataset.go!=null){iTab=+t.dataset.go;show("imersao")}
+ else if(t.dataset.it!=null){iTab=+t.dataset.it;if(!tRun){tLeft=900e3}imersao()}
+ else if(t.dataset.ft){fT=t.dataset.ft;barril()}
+ else if(t.dataset.fd){fD=t.dataset.fd;barril()}
+ else if(t.dataset.seen!=null){const k=t.dataset.seen;S.seen[k]?delete S.seen[k]:S.seen[k]=1;save();barril()}
+ else if(t.dataset.ed){editing=t.dataset.ed;momentos()}
+ else if(t.dataset.save){const m=S.moms.find(x=>x.id===t.dataset.save);if(m){m.t=$("et").value||m.t;m.k=$("ek").value;m.name=$("en").value.trim()||m.name}editing=null;save();momentos()}
+ else if(t.dataset.del){S.moms=S.moms.filter(x=>x.id!==t.dataset.del);editing=null;save();momentos()}
+});
+$("addm").onclick=()=>{const id="m"+Date.now().toString(36);S.moms.push({id,t:"15:00",name:"Novo momento",k:"podcast"});editing=id;save();momentos()};
+$("vq").addEventListener("input",vocab);
+$("sstart").addEventListener("change",e=>{if(e.target.value){S.start=ymd(mon(pd(e.target.value)));save();semana()}});
+$("stime").addEventListener("change",e=>{if(e.target.value){S.time=e.target.value;save()}});
+let armed=false;
+$("rst").onclick=()=>{if(!armed){armed=true;$("rst").textContent="Toque de novo para apagar tudo";$("rst").style.borderColor="var(--red)";return}armed=false;S.days={};S.seen={};S.best=0;save();$("rst").textContent="Zerar progresso";$("rst").style.borderColor="";$("rstm").textContent="Progresso zerado.";render()};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
+const h=location.hash.slice(1);show(["hoje","momentos","barril","imersao","semana"].includes(h)?h:"hoje",false);
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body>
+</html>

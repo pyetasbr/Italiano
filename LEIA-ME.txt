@@ -1,0 +1,18 @@
+ITALIANO OGNI GIORNO - como instalar no iPhone
+
+1. Crie uma conta gratuita em github.com.
+2. Clique em "+" > New repository. Nome: italiano. Marque "Public". Create repository.
+3. Clique em "uploading an existing file" e arraste TODOS os arquivos desta pasta
+   (index.html, manifest.webmanifest, sw.js e os 3 icon-*.png). Clique em Commit changes.
+4. No repositório: Settings > Pages > Source: "Deploy from a branch" > Branch: main / (root) > Save.
+5. Espere 1 a 2 minutos. O link aparece no topo da página Pages:
+   https://SEU-USUARIO.github.io/italiano/
+6. No iPhone, abra esse link no SAFARI.
+7. Toque em Compartilhar (quadrado com seta) > Adicionar à Tela de Início > Adicionar.
+
+Pronto: o ícone "Italiano" aparece na tela inicial e abre em tela cheia, também sem internet.
+
+Observações
+- Use sempre pelo ícone. O progresso salvo no ícone é separado do Safari.
+- Para atualizar o app: substitua o index.html no GitHub, abra o app com internet e feche/abra de novo.
+- O link é público, mas ninguém o encontra sem saber o endereço, e seu progresso fica só no seu iPhone.
